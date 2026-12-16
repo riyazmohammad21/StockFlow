@@ -1,5 +1,8 @@
 package com.stockflow.controller;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.bind.annotation.PutMapping;
 import com.stockflow.dto.ProductRequest;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -39,21 +42,56 @@ public class ProductController {
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
     @PostMapping
-public ResponseEntity<Product> createProduct(
-        @Valid @RequestBody ProductRequest request) {
+    public ResponseEntity<Product> createProduct(
+            @Valid @RequestBody ProductRequest request) {
 
-    try {
-        Product created = productService.createProduct(request);
+        try {
+            Product created = productService.createProduct(request);
 
-        return ResponseEntity
-                .created(URI.create("/api/products/" + created.id()))
-                .body(created);
+            return ResponseEntity
+                    .created(URI.create("/api/products/" + created.id()))
+                    .body(created);
 
-    } catch (DuplicateKeyException ex) {
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .build();
+        } catch (DuplicateKeyException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .build();
+        }
     }
-}
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Product> updateProduct(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductRequest request) {
+
+        try {
+            return productService.updateProduct(id, request)
+                    .map(ResponseEntity::ok)
+                    .orElseGet(() -> ResponseEntity.notFound().build());
+
+        } catch (DuplicateKeyException ex) {
+            return ResponseEntity
+                    .status(HttpStatus.CONFLICT)
+                    .build();
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        try {
+            boolean deleted = productService.deleteProduct(id);
+
+            if (deleted) {
+                return ResponseEntity.noContent().build();
+            }
+
+            return ResponseEntity.notFound().build();
+
+        } catch (DataIntegrityViolationException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+    }
+    
 }
