@@ -1,11 +1,12 @@
 package com.stockflow.controller;
 
+import com.stockflow.dto.StockAdjustmentRequest;
 import com.stockflow.model.Inventory;
 import com.stockflow.service.InventoryService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+
+import jakarta.validation.Valid;
+
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -21,7 +22,8 @@ public class InventoryController {
 
     @GetMapping
     public List<Inventory> getAllInventory(
-            @RequestParam(name = "locationId", required = false) Long locationId) {
+            @RequestParam(name = "locationId", required = false)
+            Long locationId) {
 
         if (locationId != null) {
             return inventoryService.getInventoryByLocation(locationId);
@@ -33,5 +35,12 @@ public class InventoryController {
     @GetMapping("/low-stock")
     public List<Inventory> getLowStockInventory() {
         return inventoryService.getLowStockInventory();
+    }
+
+    @PostMapping("/adjustments")
+    public Inventory adjustStock(
+            @Valid @RequestBody StockAdjustmentRequest request) {
+
+        return inventoryService.adjustStock(request);
     }
 }
