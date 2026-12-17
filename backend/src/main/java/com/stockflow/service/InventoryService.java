@@ -18,4 +18,12 @@ public class InventoryService {
     public List<Inventory> getAllInventory() {
         return inventoryRepository.findAll();
     }
+
+    public List<Inventory> getInventoryByLocation(Long locationId) {
+        return inventoryRepository.findByLocationId(locationId);
+    }
+
+    public List<Inventory> getLowStockInventory() {
+        return inventoryRepository.findLowStock();
+    }
 }
